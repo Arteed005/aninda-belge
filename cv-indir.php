@@ -26,6 +26,7 @@ if (!in_array($theme, $themeKeys, true)) {
 
 $user = currentUser();
 $watermark = shouldWatermark($user);
+redirectIfDailyLimitReached($user);
 
 [$errors, $clean] = validateFormData($config, $_POST);
 $groupEntries = validateRepeatableGroups($config, $_POST);
@@ -43,13 +44,8 @@ $photoDataUri = processResumePhoto($_FILES['photo'] ?? null);
 $resumeData = renderResumeData($config, $clean, $groupEntries, $photoDataUri);
 $dompdf = buildFittedPdf(fn($scale) => renderResumePdfHtml($config, $resumeData, $theme, $watermark, $scale));
 
-$clean['groups'] = $groupEntries;
-$clean['theme'] = $theme;
-// Misafirlerin CV verileri yalnızca bu istekte PDF üretmek için kullanılır.
-// Kalıcı belge geçmişi yalnızca oturum açmış kullanıcılar içindir.
-if ($user !== null) {
-    saveDocument((int) $user['id'], $slug, $clean, $watermark);
-}
+// Gizlilik: CV verisi ve fotoğraf veritabanına yazılmaz; sadece anonim üretim log'u tutulur.
+logDocumentGeneration($slug, $user);
 
 $filename = $slug . '-' . date('Ymd-His') . '.pdf';
 $dompdf->stream($filename, ['Attachment' => true]);

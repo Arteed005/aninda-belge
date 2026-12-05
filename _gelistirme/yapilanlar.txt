@@ -752,3 +752,22 @@ _gelistirme/tasarim-referans/  - Kullanıcının Claude Design ile hazırladığ
   silinebildi, kisiler-api.php/emlak-tasinmazlar-api.php PII sızdırmadı,
   sablon.php'de person picker yerine kilitli mesaj çıktı, property
   picker (taşınmazın kendi alanları) hiç bozulmadan çalışmaya devam etti.
+
+---
+
+## 2026-12-05 — Ücretsiz Limit, Kayıtsız Belge, Emlak Rafa, Profesyonel Ödeme, İstatistikler
+
+- **Belgeler artık HİÇ saklanmıyor:** `indir.php` ve `cv-indir.php` `saveDocument()` çağırmıyor; PDF üretilip doğrudan stream ediliyor. Yerine `lib/DocumentLog.php` → `logDocumentGeneration()` kişisel veri içermeyen `document_log` tablosuna yazıyor (şablon slug'ı, zaman, user_id varsa, misafirde salt'lı SHA-256 IP özeti, is_premium). Ham IP ve form verisi yok.
+- **Migration:** `sql/migration-20261205-document-log.sql` (phpMyAdmin > SQL sekmesi). İçinde yorumlu, isteğe bağlı `DELETE FROM documents;` temizlik komutu var. `sql/schema.sql` da güncellendi.
+- **IP salt'ı:** `config/db.php` içine `define('IP_HASH_SALT', 'uzun-rastgele-bir-metin');` eklenmeli (tanımsızsa DB adından türetilen zayıf bir fallback kullanılır).
+- **Kapatılan sayfalar:** `belgelerim.php` → "Gizliliğiniz için belgeler saklanmıyor" bilgi sayfası; `belge-indir.php`, `belge-kopyala.php` → bilgi mesajıyla yönlendirme; `admin/belgeler.php`, `admin/belge-goster.php`, `admin/belge-sil.php` → `admin/istatistikler.php`'ye yönlendirme. Header'daki "Belgelerim" linki kaldırıldı. `lib/Documents.php` ve `cron/cleanup-documents.php` silinmedi (eski kayıtlar için).
+- **Günlük ücretsiz limit:** `config/app.php` → `DAILY_FREE_LIMIT = 1`. Premium olmayan kullanıcı (girişli: user_id, misafir: IP özeti) günde 1 belge üretebilir; limit dolunca PDF üretilmez, `flash_notice` ile `premium.php?limit=1`'e yönlendirilir. Premium sınırsız. Sayaç `document_log`'dan (`created_at >= CURDATE()`) okunur.
+- **Filigran:** Mantık korundu (`shouldWatermark()` değişmedi): ücretsiz belge filigranlı, Premium filigransız. Premium kartının değer önerisi "sınırsız + filigransız".
+- **Emlak rafa:** `config/app.php` → `EMLAK_ENABLED = false`. `emlak*.php` 404 döner, header'daki Emlak linki, `sablon.php` taşınmaz seçici/kilit kutusu ve `premium.php` Emlak kartı gizlenir. Kod silinmedi; `true` yapınca geri gelir.
+- **Premium sayfası:** Ücretsiz / Premium (₺99/ay) fiyat kartları, karşılaştırma tablosu, güven unsurları (Shopier güvenli ödeme, belgeler saklanmaz, anında aktivasyon), net CTA ve kısa SSS. Shopier akışı (SHOPIER_PAYMENT_URL + e-posta eşleşmeli webhook) değişmedi.
+- **Admin İstatistikler:** `admin/istatistikler.php` — bugün/7/30 gün belge sayısı, tekil kişi (üye + misafir), 30 günlük şablon dağılımı, günlük trend tablosu (bar'lı). Admin menüsünde "Belgeler" yerine "İstatistikler". Not: `admin/index.php` ve `raporlar.php` hâlâ eski `documents` tablosundan okuyor (yeni kayıt gelmeyecek).
+
+### Aşamalı Büyüme Yol Haritası (Madde 4)
+1. **Aşama 1 — Ücretsiz benimseme (şimdi):** Günde 1 ücretsiz belge, kayıt zorunlu değil, belgeler saklanmıyor. Hedef: `admin/istatistikler.php`'de günlük üretim ve tekil kişi sayısını büyütmek; SEO + rehber içerikleri.
+2. **Aşama 2 — Ücretli kullanımı artırma:** Limit doluşu → Premium dönüşüm oranını izle; gerekirse `DAILY_FREE_LIMIT` ayarı, yıllık plan/indirim, Shopier kullanıcı ID eşleşmesi, dönüşüm takibi (GA olayları).
+3. **Aşama 3 — Meslek gruplarına özel paketler:** Emlak (`EMLAK_ENABLED`), İK/Şirket, Hukuk/Danışmanlık gibi dikey paketler; KVKK uyumlu (şifreli/rızalı) veri saklama çözümü hazır olmadan kişisel veri tutan özellikler açılmayacak.

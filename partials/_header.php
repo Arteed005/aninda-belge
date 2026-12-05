@@ -83,11 +83,12 @@ $__ogImage = SITE_URL . '/assets/og-image.png';
       <?php $__user = currentUser(); ?>
       <?php if ($__user): ?>
         <span class="header-greeting">Merhaba, <?= htmlspecialchars(explode(' ', $__user['name'])[0]) ?></span>
-        <a href="belgelerim.php" class="btn-ghost">Belgelerim</a>
         <?php if (PERSONS_FEATURE_ENABLED): ?>
           <a href="kisilerim.php" class="btn-ghost">Kişilerim</a>
         <?php endif; ?>
-        <a href="emlak.php" class="btn-ghost">Emlak</a>
+        <?php if (EMLAK_ENABLED): ?>
+          <a href="emlak.php" class="btn-ghost">Emlak</a>
+        <?php endif; ?>
         <a href="cikis.php" class="btn-ghost">Çıkış Yap</a>
       <?php else: ?>
         <a href="giris.php#giris" class="btn-ghost">Giriş Yap</a>

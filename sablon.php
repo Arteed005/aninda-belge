@@ -173,7 +173,7 @@ $__breadcrumbJsonLd = [
                       <div class="person-picker-locked">🔒 Bu özellik geçici olarak kullanım dışı.</div>
                     <?php endif;
                     $propertyGroup = $propertyGroupsByAnchor[$fieldName] ?? null;
-                    if ($propertyGroup !== null):
+                    if ($propertyGroup !== null && EMLAK_ENABLED):
                         if ($isEmlak): ?>
                           <div class="person-picker-row">
                             <select class="property-picker-select" data-map='<?= htmlspecialchars(json_encode($propertyGroup['map'], JSON_UNESCAPED_UNICODE)) ?>'>
@@ -181,7 +181,7 @@ $__breadcrumbJsonLd = [
                             </select>
                           </div>
                         <?php else: ?>
-                          <div class="person-picker-locked">🔒 Emlak paketiyle <?= htmlspecialchars(mb_strtolower($propertyGroup['label'], 'UTF-8')) ?> bilgilerini Taşınmazlarımdan tek tıkla doldurabilirsin. <a href="premium.php#emlak">Emlak Paketine Geç →</a></div>
+                          <div class="person-picker-locked">🔒 Emlak paketiyle <?= htmlspecialchars(mb_strtolower($propertyGroup['label'], 'UTF-8')) ?> bilgilerini Taşınmazlarımdan tek tıkla doldurabilirsin. <?php if (EMLAK_ENABLED): ?><a href="premium.php#emlak">Emlak Paketine Geç →</a><?php endif; ?></div>
                         <?php endif;
                     endif;
                     $val = $formValues[$fieldName] ?? '';

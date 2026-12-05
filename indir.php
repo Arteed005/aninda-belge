@@ -21,6 +21,7 @@ if (!csrf_check($_POST['csrf_token'] ?? null)) {
 
 $user = currentUser();
 $watermark = shouldWatermark($user);
+redirectIfDailyLimitReached($user);
 
 [$errors, $clean] = validateFormData($config, $_POST);
 $extraClauses = validateCustomClauses($_POST);
@@ -38,14 +39,9 @@ if (!empty($errors)) {
 $renderedClauses = array_merge(renderClauses($config, $clean, $clauseOverrides), renderCustomClauses($extraClauses));
 $dompdf = buildFittedPdf(fn($scale) => renderPdfHtml($config, $renderedClauses, $watermark, $scale));
 
-$clean['extra_clauses'] = $extraClauses;
-$clean['clause_overrides'] = $clauseOverrides;
-// Misafirlerin belge verileri yalnızca bu istekte PDF üretmek için kullanılır;
-// PDF akışı tamamlandığında veritabanına yazılmadan bellekten düşer.
-// Belgelerim alanı ve 30 günlük saklama yalnızca oturum açmış kullanıcılara sunulur.
-if ($user !== null) {
-    saveDocument((int) $user['id'], $slug, $clean, $watermark);
-}
+// Gizlilik: belge/form verisi HİÇBİR kullanıcı için veritabanına yazılmaz.
+// Yalnızca kişisel veri içermeyen üretim log'u tutulur (bkz. lib/DocumentLog.php).
+logDocumentGeneration($slug, $user);
 
 $filename = $slug . '-' . date('Ymd-His') . '.pdf';
 $dompdf->stream($filename, ['Attachment' => true]);
