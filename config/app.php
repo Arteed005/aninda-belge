@@ -11,6 +11,12 @@ define('RETENTION_DAYS_DEFAULT', 30);
 // eski haline tamamen geri getirir — kod hiçbir yerde silinmedi.
 define('PERSONS_FEATURE_ENABLED', false);
 define('WATERMARK_DEFAULT', true);
+// 2026-12-05: Premium olmayan kullanıcı (girişli: user_id, misafir: salt'lı IP özeti)
+// günde bu kadar belgeyi ücretsiz üretebilir; sonrası Premium'a yönlendirilir.
+define('DAILY_FREE_LIMIT', 1);
+// 2026-12-05: Emlak paketi bir süreliğine rafa kaldırıldı. false iken emlak sayfaları
+// 404 döner, menü linki ve premium sayfasındaki Emlak kartı gizlenir. Kod silinmedi.
+define('EMLAK_ENABLED', false);
 define('PREMIUM_DURATION_DAYS', 30);
 define('PREMIUM_PRICE_TRY', 99);
 define('EMLAK_DURATION_DAYS', 30);

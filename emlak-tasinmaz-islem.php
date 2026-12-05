@@ -1,6 +1,12 @@
 <?php
 require_once __DIR__ . '/bootstrap.php';
 
+if (!EMLAK_ENABLED) {
+    http_response_code(404);
+    require __DIR__ . '/404.php';
+    exit;
+}
+
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
     exit('Method Not Allowed');

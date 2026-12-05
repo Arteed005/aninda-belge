@@ -105,3 +105,17 @@ CREATE TABLE IF NOT EXISTS property_owners (
   CONSTRAINT fk_property_owners_property FOREIGN KEY (property_id) REFERENCES properties(id) ON DELETE CASCADE,
   CONSTRAINT fk_property_owners_person FOREIGN KEY (person_id) REFERENCES persons(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 2026-12-05: Kişisel veri içermeyen belge üretim log'u (bkz. sql/migration-20261205-document-log.sql).
+CREATE TABLE IF NOT EXISTS document_log (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  template_slug VARCHAR(100) NOT NULL,
+  user_id INT NULL,
+  ip_hash CHAR(64) NULL,
+  is_premium TINYINT(1) NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_document_log_created (created_at),
+  INDEX idx_document_log_user_created (user_id, created_at),
+  INDEX idx_document_log_ip_created (ip_hash, created_at),
+  INDEX idx_document_log_slug (template_slug)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
